@@ -193,3 +193,13 @@ describe('monthList', () => {
     expect(monthList([2, 5, 8])).toBe('Mar, Jun and Sep')
   })
 })
+
+describe('oneOffs', () => {
+  it('leaves out big spending that repeats every month, like rent', () => {
+    const txs: Transaction[] = []
+    for (let m = 1; m <= 6; m++) txs.push(tx({ amount: 1500, note: 'Rent', date: `2026-0${m}-01` }))
+    txs.push(tx({ amount: 900, note: 'Sofa', date: '2026-05-20' }))
+    const s = yearSummary(txs, 2026, TODAY, '2026-01-01', cfg, cats)
+    expect(s.oneOffs.map((t) => t.note)).toEqual(['Sofa'])
+  })
+})

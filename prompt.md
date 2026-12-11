@@ -1247,3 +1247,11 @@ With no backdrop, a tap on the keypad underneath would otherwise leave the card 
 New settings `savingsTarget`, `spreadYearlyBills`, `yearlyBillTags`, `oneOffMin` (no schema bump). `getSettings` now merges over `DEFAULT_SETTINGS` so fields added later read as defaults on old databases and restored backups. `changeBaseCurrency` rescales `oneOffMin`. `PeriodBar` gained an `only` prop. The trailing year uses `shiftYears` (keeps the day) rather than `addYears` (snaps to the 1st).
 
 **Verified:** 14 new tests in `savings.test.ts`; 245/245 tests, `tsc` and build clean. Checked the numbers against a real backup by hand (year rate, left for the year, trailing gap, set-aside, December's limit and bills list). Bumped to **v1.20.0**.
+
+## 104. Savings tab: leave regular spending out of one-offs, and explain an empty bills card
+
+> (Follow-up while checking the Savings tab on the live app with demo data.)
+
+**Result:** on the demo dataset, monthly rent showed up as a "big one-off buy". `oneOffs` now leaves out spending that repeats: the same category and note at the one-off size in three or more months of the year before (rent, a car payment). With no tagged yearly bills, the Year view's bills card now says which tags count instead of showing $0 and an empty strip, and the Month view's set-aside tile says no bills are tagged.
+
+**Verified:** new test for the repeat rule; 246/246 tests, `tsc` and build clean. Checked the Savings tab on the live app in a 500px-wide browser with demo data: five segments fit on one row, Month/Year only, target sheet with Other %, Year and Month views. Bumped to **v1.20.1**.

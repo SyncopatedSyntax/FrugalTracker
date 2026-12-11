@@ -326,17 +326,26 @@ export function seasonalMonths(
   return out.sort((a, b) => a.month - b.month)
 }
 
-/** Big single non-bill expenses between two dates, largest first. */
+/** Big single non-bill expenses between two dates, largest first. Spending
+ * that repeats — the same category and note at this size in three or more
+ * months of the year before (rent, a car payment) — is regular, not a
+ * one-off, so it's left out. */
 export function oneOffs(txs: Transaction[], fromISO: string, toISO_: string, cfg: SavingsConfig): Transaction[] {
   const tags = tagSet(cfg)
+  const big = (t: Transaction) => t.type === 'expense' && t.baseAmount >= cfg.oneOffMin && !billTagOf(t, tags)
+  const key = (t: Transaction) => `${t.categoryId}|${t.note.trim().toLowerCase()}`
+  const lookback = toISO(shiftYears(parseISO(fromISO), -1))
+  const monthsSeen = new Map<string, Set<string>>()
+  for (const t of txs) {
+    if (t.date < lookback || t.date > toISO_ || !big(t)) continue
+    const k = key(t)
+    const set = monthsSeen.get(k) ?? new Set<string>()
+    set.add(ym(t.date))
+    monthsSeen.set(k, set)
+  }
   return txs
     .filter(
-      (t) =>
-        t.type === 'expense' &&
-        t.date >= fromISO &&
-        t.date <= toISO_ &&
-        t.baseAmount >= cfg.oneOffMin &&
-        !billTagOf(t, tags),
+      (t) => big(t) && t.date >= fromISO && t.date <= toISO_ && (monthsSeen.get(key(t))?.size ?? 0) < 3,
     )
     .sort((a, b) => b.baseAmount - a.baseAmount)
 }

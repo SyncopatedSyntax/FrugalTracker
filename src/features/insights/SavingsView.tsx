@@ -81,7 +81,9 @@ export default function SavingsView({ granularity, startISO }: Props) {
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-semibold">Set a savings target</span>
-            <span className="block text-xs text-muted">See whether you're on track and what's left to spend.</span>
+            <span className="block text-xs text-muted">
+              See whether you're on track and what's left to spend.
+            </span>
           </span>
           <ChevronRightIcon size={18} className="text-muted" />
         </button>
@@ -96,6 +98,7 @@ export default function SavingsView({ granularity, startISO }: Props) {
           onEditTarget={() => setTargetOpen(true)}
           onBills={() => setBillsOpen(true)}
           categories={categories}
+          billTags={cfg.billTags}
         />
       )}
       {ms && (
@@ -145,6 +148,7 @@ function YearView({
   onEditTarget,
   onBills,
   categories,
+  billTags,
 }: {
   s: YearSummary
   base: string
@@ -153,6 +157,7 @@ function YearView({
   onEditTarget: () => void
   onBills: () => void
   categories: Map<string, Category>
+  billTags: string[]
 }) {
   const saved = s.income - s.expense
   let status: Status | null = null
@@ -161,7 +166,15 @@ function YearView({
     else if (s.rate != null) status = s.rate >= target ? 'good' : 'bad'
   }
   const statusText =
-    status == null ? null : s.isCurrent ? (status === 'good' ? 'On track' : 'Behind') : status === 'good' ? 'Hit target' : 'Missed target'
+    status == null
+      ? null
+      : s.isCurrent
+        ? status === 'good'
+          ? 'On track'
+          : 'Behind'
+        : status === 'good'
+          ? 'Hit target'
+          : 'Missed target'
   const curMonth = Number(s.asOf.slice(5, 7)) - 1
   const restLabel = curMonth === 11 ? 'Left for December' : `Left for the rest of ${s.year}`
   const maxBill = Math.max(1, ...s.billsByMonth)
@@ -178,7 +191,8 @@ function YearView({
         <p className="mt-3 text-4xl font-bold tabular-nums">{s.rate != null ? fmtPct(s.rate) : '–'}</p>
         <p className="mt-1 text-sm text-muted">
           saved in {s.year}
-          {s.income > 0 && ` · ${formatMoneyWhole(saved, base)} of ${formatMoneyWhole(s.income, base)} take-home`}
+          {s.income > 0 &&
+            ` · ${formatMoneyWhole(saved, base)} of ${formatMoneyWhole(s.income, base)} take-home`}
         </p>
         {s.leftForYear != null && (
           <div className="mt-3 rounded-2xl bg-surface2 px-4 py-3">
@@ -194,7 +208,9 @@ function YearView({
                 : formatMoneyWhole(s.leftForYear, base)}
             </p>
             <p className="text-xs text-muted">
-              {s.leftForYear < 0 ? `more than finishing the year at ${pct} allows` : `to spend and still finish at ${pct}`}
+              {s.leftForYear < 0
+                ? `more than finishing the year at ${pct} allows`
+                : `to spend and still finish at ${pct}`}
               {s.upcoming.length > 0 && ', after the bills still to come'}
             </p>
           </div>
@@ -218,7 +234,9 @@ function YearView({
                     ? `${formatMoneyWhole(s.trailing.gap, base)} short of ${pct}`
                     : `${formatMoneyWhole(-s.trailing.gap, base)} ahead of ${pct}`}
                 </p>
-                <p className="text-xs text-muted">about {formatMoneyWhole(Math.abs(s.trailing.gap) / 12, base)} a month</p>
+                <p className="text-xs text-muted">
+                  about {formatMoneyWhole(Math.abs(s.trailing.gap) / 12, base)} a month
+                </p>
               </div>
             )}
           </div>
@@ -227,35 +245,49 @@ function YearView({
 
       <Card>
         <SectionHead title="Yearly bills" onMore={onBills} />
-        <div className="flex items-end justify-between gap-3">
-          <div>
-            <p className="text-2xl font-bold tabular-nums">{formatMoneyWhole(s.setAside, base)}</p>
-            <p className="text-xs text-muted">a month set aside</p>
-          </div>
-          <p className="text-xs text-muted">{formatMoneyWhole(s.billsTotal, base)} / yr</p>
-        </div>
-        <div className="mt-3 flex h-12 items-end gap-1" aria-hidden="true">
-          {s.billsByMonth.map((v, i) => (
-            <div key={i} className="flex flex-1 flex-col items-center gap-1">
-              <div
-                className={cn('w-full rounded-sm', v > 0 ? 'bg-primary' : 'bg-surface2')}
-                style={{ height: `${Math.max(3, (v / maxBill) * 36)}px` }}
-              />
-              <span className="text-[0.5625rem] text-muted">{monthShort(i).slice(0, 1)}</span>
+        {s.billsTotal === 0 && s.billsByMonth.every((v) => v === 0) ? (
+          <p className="text-sm leading-relaxed text-muted">
+            None found yet. Expenses tagged {tagList(billTags)} count as yearly bills and get spread across
+            the year.
+          </p>
+        ) : (
+          <>
+            <div className="flex items-end justify-between gap-3">
+              <div>
+                <p className="text-2xl font-bold tabular-nums">{formatMoneyWhole(s.setAside, base)}</p>
+                <p className="text-xs text-muted">a month set aside</p>
+              </div>
+              <p className="text-xs text-muted">{formatMoneyWhole(s.billsTotal, base)} / yr</p>
             </div>
-          ))}
-        </div>
-        {s.upcoming.length > 0 && (
-          <div className="mt-3 flex items-center justify-between rounded-xl bg-surface2 px-3 py-2">
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium">Next: {s.upcoming[0].label}</p>
-              <p className="text-xs text-muted">{monthName(s.upcoming[0].month)}, going by last year</p>
+            <div className="mt-3 flex h-12 items-end gap-1" aria-hidden="true">
+              {s.billsByMonth.map((v, i) => (
+                <div key={i} className="flex flex-1 flex-col items-center gap-1">
+                  <div
+                    className={cn('w-full rounded-sm', v > 0 ? 'bg-primary' : 'bg-surface2')}
+                    style={{ height: `${Math.max(3, (v / maxBill) * 36)}px` }}
+                  />
+                  <span className="text-[0.5625rem] text-muted">{monthShort(i).slice(0, 1)}</span>
+                </div>
+              ))}
             </div>
-            <span className="text-sm font-semibold tabular-nums">{formatMoneyWhole(s.upcoming[0].amount, base)}</span>
-          </div>
+            {s.upcoming.length > 0 && (
+              <div className="mt-3 flex items-center justify-between rounded-xl bg-surface2 px-3 py-2">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium">Next: {s.upcoming[0].label}</p>
+                  <p className="text-xs text-muted">{monthName(s.upcoming[0].month)}, going by last year</p>
+                </div>
+                <span className="text-sm font-semibold tabular-nums">
+                  {formatMoneyWhole(s.upcoming[0].amount, base)}
+                </span>
+              </div>
+            )}
+          </>
         )}
         {s.missing.map((b) => (
-          <p key={b.key} className="mt-2 rounded-xl bg-amber-500/15 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
+          <p
+            key={b.key}
+            className="mt-2 rounded-xl bg-amber-500/15 px-3 py-2 text-xs text-amber-700 dark:text-amber-300"
+          >
             {b.label} ({formatMoneyWhole(b.amount, base)} last {monthName(b.month)}) isn't logged in {s.year}
           </p>
         ))}
@@ -264,8 +296,14 @@ function YearView({
       <Card>
         <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Seasonal and one-off</p>
         <Row
-          title={s.seasonal.length > 0 ? `Busier months · ${monthList(s.seasonal.map((m) => m.month))}` : 'Busier months'}
-          sub={s.seasonal.length > 0 ? 'Over a usual month, in the last year' : 'No month ran well over usual'}
+          title={
+            s.seasonal.length > 0
+              ? `Busier months · ${monthList(s.seasonal.map((m) => m.month))}`
+              : 'Busier months'
+          }
+          sub={
+            s.seasonal.length > 0 ? 'Over a usual month, in the last year' : 'No month ran well over usual'
+          }
           value={s.seasonal.length > 0 ? `+${formatMoneyWhole(seasonalOver, base)}` : null}
         />
         <OneOffs txs={s.oneOffs} total={oneOffTotal} base={base} categories={categories} />
@@ -376,12 +414,17 @@ function MonthView({
           <p className="text-xl font-bold tabular-nums">
             {spread ? formatMoneyWhole(s.setAside, base) : s.rate != null ? fmtPct(s.rate) : '–'}
           </p>
-          <p className="text-xs text-muted">{spread ? 'for yearly bills' : 'of take-home'}</p>
+          <p className="text-xs text-muted">
+            {spread ? (s.setAside > 0 ? 'for yearly bills' : 'no yearly bills tagged') : 'of take-home'}
+          </p>
         </Card>
       </div>
 
       <Card>
-        <SectionHead title={`Yearly bills ${s.isCurrent || s.isFuture ? 'due' : 'paid'} this month`} onMore={onBills} />
+        <SectionHead
+          title={`Yearly bills ${s.isCurrent || s.isFuture ? 'due' : 'paid'} this month`}
+          onMore={onBills}
+        />
         {s.billsLogged.length === 0 && s.billsExpected.length === 0 ? (
           <p className="text-sm text-muted">None this month</p>
         ) : (
@@ -475,7 +518,17 @@ function SectionHead({ title, onMore }: { title: string; onMore: () => void }) {
   )
 }
 
-function Row({ title, sub, value, note }: { title: string; sub: string; value: string | null; note?: string }) {
+function Row({
+  title,
+  sub,
+  value,
+  note,
+}: {
+  title: string
+  sub: string
+  value: string | null
+  note?: string
+}) {
   return (
     <div className="flex items-center gap-3 rounded-xl bg-surface2 px-3 py-2">
       <div className="min-w-0 flex-1">
@@ -506,7 +559,12 @@ function OneOffs({
 }) {
   const [open, setOpen] = useState(false)
   const name = (t: Transaction) =>
-    t.note.trim().replace(/#\S+\s*/g, '').trim() || categories.get(t.categoryId)?.name || 'Expense'
+    t.note
+      .trim()
+      .replace(/#\S+\s*/g, '')
+      .trim() ||
+    categories.get(t.categoryId)?.name ||
+    'Expense'
   const sorted = [...txs].sort((a, b) => b.baseAmount - a.baseAmount)
   return (
     <div className="mt-2 rounded-xl bg-surface2">
@@ -518,7 +576,9 @@ function OneOffs({
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium">Big one-off buys</p>
           <p className="truncate text-xs text-muted">
-            {txs.length === 0 ? 'None logged' : sorted.slice(0, 4).map(name).join(', ') + (txs.length > 4 ? '…' : '')}
+            {txs.length === 0
+              ? 'None logged'
+              : sorted.slice(0, 4).map(name).join(', ') + (txs.length > 4 ? '…' : '')}
           </p>
         </div>
         <span className="text-sm font-semibold tabular-nums">{formatMoneyWhole(total, base)}</span>
@@ -538,6 +598,13 @@ function OneOffs({
       )}
     </div>
   )
+}
+
+function tagList(tags: string[]): string {
+  const t = tags.map((x) => `#${x}`)
+  if (t.length === 0) return 'with a bill tag'
+  if (t.length === 1) return t[0]
+  return `${t.slice(0, -1).join(', ')} or ${t[t.length - 1]}`
 }
 
 function fmtPct(f: number): string {
