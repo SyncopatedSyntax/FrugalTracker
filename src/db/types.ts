@@ -97,6 +97,18 @@ export interface Settings {
    * Activity, Categories, Budgets, the Edit screen, and the Insights
    * breakdown rows — see `lib/palette.ts`'s `alphaHex()`. */
   categoryIconAlpha: number
+  /** Insights > Savings: target savings rate as a fraction of logged income
+   * (0.2 = 20%), or null until the user sets one. */
+  savingsTarget: number | null
+  /** Insights > Savings: judge a month by everyday spending, with a twelfth
+   * of the last year's yearly bills set aside, instead of by the month's raw
+   * spending (which swings with tax and insurance months). */
+  spreadYearlyBills: boolean
+  /** Lowercased tag names that mark an expense as a yearly bill. */
+  yearlyBillTags: string[]
+  /** Smallest single non-bill expense, in base currency, that counts as a
+   * big one-off buy on the Savings tab. */
+  oneOffMin: number
 }
 
 export interface Rate {

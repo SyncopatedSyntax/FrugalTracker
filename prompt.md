@@ -1230,3 +1230,20 @@ To make sure it paints *above* the content it now covers, the panel root became 
 With no backdrop, a tap on the keypad underneath would otherwise leave the card hanging around. Added `useDismissOnOutside`, a passive `pointerdown` listener that closes the card when a tap lands outside the rings — deliberately not a backdrop, so that tap still reaches the key it hit instead of being swallowed by a dismiss layer.
 
 **Verified:** 231/231 tests, `tsc` and build clean. Measured the real layout in headless Chromium (402×874) with the keypad on screen, before and after opening a card: panel height identical at 238px, the keypad did not move, and the card spans 276–561px — well past the panel's 283px bottom edge, so it genuinely overlays. `elementFromPoint` at the card's lower edge returns a node inside the card, confirming it paints on top rather than behind. Tapping a keypad key dismisses the card *and* registers on the key. Bumped to **v1.19.1**.
+
+## 103. Savings tab: a savings target and whether you're on track
+
+> I want to review the budget I set on frugal tracker, I want to be able to set the target savings rate and be able to review if I am on track.
+>
+> (Planned with mockups first, then:) Build it directly in production version
+
+**Result:** new **Savings** segment in Insights (between Labels and Calendar), with only Month and Year periods. Pure math lives in new `src/features/insights/savings.ts`; savings rate = (income − expenses) ÷ income over logged take-home pay and every expense.
+
+- **Year** — rate saved so far, *left to spend this year* and still finish at the target (year-to-date income plus the average month over the days left, minus spending so far and the yearly bills still expected from last year), the trailing 12 months with the dollar gap to the target and roughly per month, the yearly-bills card (monthly set-aside, total, a by-month strip, the next bill due, and a warning for any bill kind paid last year but not logged this year), busier months over a usual month, and big one-off buys.
+- **Month** — left for everyday spending this month against a limit built from the year before the month (average income × (1 − target), minus a twelfth of the year's bills when spreading is on), pace by day, take-home so far, the bills due or paid this month (not counted against it), last year's same-month overrun, and one-offs.
+- **Yearly bills** are expenses tagged `#tax`, `#propertytax` or `#insurance` (editable in the Yearly bills sheet), grouped by category + tag so home and car insurance stay apart. The sheet lists each with its months, total and Paid / Coming up / Not logged.
+- **Target sheet** — 15/20/25/30% or Other (exact %), preview of the monthly spending cap, the spread toggle and the one-off threshold (default $500); Remove target clears it.
+
+New settings `savingsTarget`, `spreadYearlyBills`, `yearlyBillTags`, `oneOffMin` (no schema bump). `getSettings` now merges over `DEFAULT_SETTINGS` so fields added later read as defaults on old databases and restored backups. `changeBaseCurrency` rescales `oneOffMin`. `PeriodBar` gained an `only` prop. The trailing year uses `shiftYears` (keeps the day) rather than `addYears` (snaps to the 1st).
+
+**Verified:** 14 new tests in `savings.test.ts`; 245/245 tests, `tsc` and build clean. Checked the numbers against a real backup by hand (year rate, left for the year, trailing gap, set-aside, December's limit and bills list). Bumped to **v1.20.0**.

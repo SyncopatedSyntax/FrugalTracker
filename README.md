@@ -15,6 +15,9 @@ spirit of Spendee, but manual-entry only and fully private. All data lives on yo
   note keyword, and date range.
 - **📊 Insights** — Monthly / Yearly / All-time dashboards with a spending timeline and a
   by-category donut + ranked breakdown.
+- **💰 Savings target** — pick a target savings rate and see, by year or month, whether you're on
+  track: what's left to spend, yearly bills (tax, insurance) spread into a monthly set-aside,
+  busier months and big one-off buys.
 - **🎯 Budgets** — monthly limits per category (or overall) with progress and over-budget warnings.
 - **🌍 Multi-currency** — each entry keeps its own currency; totals convert to a base currency via
   an editable exchange-rate table (with optional online refresh).

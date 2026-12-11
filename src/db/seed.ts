@@ -64,6 +64,10 @@ export const DEFAULT_SETTINGS: Settings = {
   customEmojis: [],
   appTheme: 'ocean',
   categoryIconAlpha: 25,
+  savingsTarget: null,
+  spreadYearlyBills: true,
+  yearlyBillTags: ['tax', 'propertytax', 'insurance'],
+  oneOffMin: 500,
 }
 
 /**

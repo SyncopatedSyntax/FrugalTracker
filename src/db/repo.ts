@@ -272,7 +272,10 @@ export async function deleteBudget(id: string): Promise<void> {
 /* ------------------------------- Settings ------------------------------- */
 
 export async function getSettings(): Promise<Settings> {
-  return (await db.settings.get('app')) ?? DEFAULT_SETTINGS
+  // Merged over the defaults so settings added in later versions (or missing
+  // from an older backup) read as their defaults rather than undefined.
+  const stored = await db.settings.get('app')
+  return stored ? { ...DEFAULT_SETTINGS, ...stored } : DEFAULT_SETTINGS
 }
 
 export async function updateSettings(patch: Partial<Settings>): Promise<void> {
@@ -323,6 +326,10 @@ export async function changeBaseCurrency(newBase: string): Promise<void> {
       baseCurrency: newBase,
       openingBalance:
         divisor && divisor !== 1 ? round6(settings.openingBalance / divisor) : settings.openingBalance,
+      oneOffMin:
+        divisor && divisor !== 1
+          ? Math.round(settings.oneOffMin / divisor)
+          : settings.oneOffMin,
     })
   })
 }

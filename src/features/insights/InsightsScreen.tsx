@@ -17,6 +17,7 @@ import CategoryPickerSheet from './CategoryPickerSheet'
 import DonutChart from './DonutChart'
 import SliceRow from './SliceRow'
 import OpeningBalanceSheet from './OpeningBalanceSheet'
+import SavingsView from './SavingsView'
 import { barBuckets, resolvePeriod, stepAnchor, type CustomRange, type Granularity } from './period'
 import {
   balanceSeries,
@@ -37,7 +38,7 @@ function earliestOf(...dates: string[]): string {
   return real.length ? real.reduce((m, d) => (d < m ? d : m)) : ''
 }
 
-type View = 'overview' | 'categories' | 'labels' | 'calendar'
+type View = 'overview' | 'categories' | 'labels' | 'savings' | 'calendar'
 
 function alignLen(arr: number[], len: number): Array<number | null> {
   if (arr.length >= len) return arr.slice(0, len)
@@ -181,15 +182,22 @@ export default function InsightsScreen() {
           <span className="text-xs text-muted">in {base}</span>
         </div>
         <Segmented
-          className="w-full [&>button]:flex-1 [&>button]:px-1"
+          className="w-full [&>button]:flex-1 [&>button]:px-0 [&>button]:text-[0.75rem] [&>button]:tracking-tight"
           options={[
             { value: 'overview', label: 'Overview' },
             { value: 'categories', label: 'Categories' },
             { value: 'labels', label: 'Labels' },
+            { value: 'savings', label: 'Savings' },
             { value: 'calendar', label: 'Calendar' },
           ]}
           value={view}
           onChange={(v) => {
+            // Savings only works by month or year; keep whichever of those is
+            // in view, otherwise start on this year.
+            if (v === 'savings' && granularity !== 'month' && granularity !== 'year') {
+              setGranularity('year')
+              setAnchor(new Date())
+            }
             setView(v)
             setSelectedCat(null)
             setSelectedLabel(null)
@@ -210,6 +218,7 @@ export default function InsightsScreen() {
             onStep={step}
             custom={custom}
             onCustom={setCustom}
+            only={view === 'savings' ? ['month', 'year'] : undefined}
           />
         )}
         </div>
@@ -218,6 +227,11 @@ export default function InsightsScreen() {
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-8 pt-3">
         {view === 'calendar' ? (
           <CalendarHeatmap base={base} />
+        ) : view === 'savings' ? (
+          <SavingsView
+            granularity={granularity === 'month' ? 'month' : 'year'}
+            startISO={period.startISO}
+          />
         ) : periodTxs.length === 0 && view !== 'overview' ? (
           <EmptyState />
         ) : view === 'overview' ? (

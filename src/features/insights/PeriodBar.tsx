@@ -19,6 +19,8 @@ interface Props {
   onStep: (dir: -1 | 1) => void
   custom: CustomRange
   onCustom: (c: CustomRange) => void
+  /** Limit the period choices (the Savings tab only does Month and Year). */
+  only?: Granularity[]
 }
 
 export default function PeriodBar({
@@ -29,13 +31,14 @@ export default function PeriodBar({
   onStep,
   custom,
   onCustom,
+  only,
 }: Props) {
   const showNav = granularity === 'week' || granularity === 'month' || granularity === 'year'
 
   return (
     <div className="pt-2">
       <div className="flex gap-1">
-        {GRANS.map((g) => (
+        {GRANS.filter((g) => !only || only.includes(g.v)).map((g) => (
           <button
             key={g.v}
             onClick={() => onGranularity(g.v)}
