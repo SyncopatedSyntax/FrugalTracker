@@ -1255,3 +1255,21 @@ New settings `savingsTarget`, `spreadYearlyBills`, `yearlyBillTags`, `oneOffMin`
 **Result:** on the demo dataset, monthly rent showed up as a "big one-off buy". `oneOffs` now leaves out spending that repeats: the same category and note at the one-off size in three or more months of the year before (rent, a car payment). With no tagged yearly bills, the Year view's bills card now says which tags count instead of showing $0 and an empty strip, and the Month view's set-aside tile says no bills are tagged.
 
 **Verified:** new test for the repeat rule; 246/246 tests, `tsc` and build clean. Checked the Savings tab on the live app in a 500px-wide browser with demo data: five segments fit on one row, Month/Year only, target sheet with Other %, Year and Month views. Bumped to **v1.20.1**.
+
+## 104. Vancouver spending comparison, adjusted for household profile
+
+> Compare my spending against the average in Vancouver, but consider my profile such as demographic, income level, house ownership, household number, etc.
+>
+> Answers: analysis **and** a layout mock together; numbers to come from the GitHub backup repo; adjust for household size & composition, income, tenure, age, area of living, and "wealth comfort level".
+
+**Result:** built the benchmark engine and a screen to see it. The analysis against the user's own numbers is **not** done — attaching the backup repo was blocked, so no real spending data was reachable from this session; the screen currently runs on Demo Mode data.
+
+**Finding that shaped the whole design:** there is no current Statistics Canada table of average household spending for Vancouver. The Survey of Household Spending publishes Canada/regions/provinces (11-10-0222-01) and publishes its profile cuts in *separate* tables, mostly Canada-level. (11-10-0230-01 does carry Vancouver, but it is the archived Market Basket Measure — poverty thresholds ending 2016, not spending.) A Vancouver figure therefore has to be constructed, and `src/lib/benchmarkData.ts` documents each step: **BC 2023 baseline × profile factor × optional big-city uplift × Vancouver/BC CPI to 2026-11**. All figures were generated programmatically from the StatCan tables, never transcribed.
+
+**A flaw caught by sanity-checking rather than shipped:** multiplying the profile factors together put shelter at **$7,756/month** for a 40-54 couple with children owning with a mortgage in the top-ish quintile. Those cuts are *marginal* ratios over heavily overlapping populations, so the product counts the same effect four times. The screen therefore applies **one lens at a time** — every figure shown is a comparison StatCan actually publishes — and offers the others alongside. Inflation and geography are applied on top, as they are not population cuts. The spread between lenses ($7.4k–$10.6k/mo for that profile) is reported rather than hidden.
+
+"Wealth comfort level" has no StatCan equivalent, so it is captured in the profile and labelled in the UI as changing the wording, not the arithmetic.
+
+New: `src/lib/benchmarkData.ts` (generated), `src/lib/vancouverBenchmark.ts` (lenses, category mapping, comparison), `src/features/benchmark/BenchmarkScreen.tsx`, route `/more/benchmark`, a More row, and 8 tests including a plausibility bound and a regression guard against factor-stacking.
+
+**Verified:** 254/254 tests, `tsc` and build clean. Screenshotted in Demo Mode at 402×900: headline, profile sheet, lens switching and per-category bars all render; the base-currency warning correctly fires because demo data is USD against a CAD benchmark; categories with no StatCan line are shown at $0 rather than dropped. Bumped to **v1.21.0**.
