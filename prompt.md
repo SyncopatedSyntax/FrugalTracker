@@ -1273,3 +1273,17 @@ New settings `savingsTarget`, `spreadYearlyBills`, `yearlyBillTags`, `oneOffMin`
 New: `src/lib/benchmarkData.ts` (generated), `src/lib/vancouverBenchmark.ts` (lenses, category mapping, comparison), `src/features/benchmark/BenchmarkScreen.tsx`, route `/more/benchmark`, a More row, and 8 tests including a plausibility bound and a regression guard against factor-stacking.
 
 **Verified:** 254/254 tests, `tsc` and build clean. Screenshotted in Demo Mode at 402×900: headline, profile sheet, lens switching and per-category bars all render; the base-currency warning correctly fires because demo data is USD against a CAD benchmark; categories with no StatCan line are shown at $0 rather than dropped. Bumped to **v1.21.0**.
+
+## 105. Revert the Vancouver comparison
+
+> Actually don't worry about this request in here. I will work on it in another Claude code session in another repo
+>
+> Revert the commit, and also give me the write up to pass to my other session
+
+**Result:** reverted entry 104's commit (`d88ff3d`) — `src/lib/benchmarkData.ts`, `src/lib/vancouverBenchmark.ts`, its tests, `src/features/benchmark/BenchmarkScreen.tsx`, the `/more/benchmark` route and the More row are all out of the app again. The work moves to another repo, and a feature wired to demo data with no real comparison behind it had no business sitting in the app meanwhile.
+
+Reverted with `git revert` rather than a history rewrite, so **`d88ff3d` is still reachable**: `git show d88ff3d:src/lib/benchmarkData.ts` recovers the generated StatCan figures without re-deriving them. This entry and entry 104 are kept deliberately — the log is a record of what happened, and the research is the durable part even though the code is gone.
+
+Left in place on purpose: the personal `frugaltracker` cloud environment allowing `www150.statcan.gc.ca` and `www.statcan.gc.ca`, since removing it would only have to be redone if the work ever returns here.
+
+**Verified:** working tree matches the pre-feature state apart from this log entry and the version; 246 tests pass, `tsc` and build clean. Bumped to **v1.21.1**.

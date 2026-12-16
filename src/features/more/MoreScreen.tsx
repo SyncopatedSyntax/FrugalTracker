@@ -12,7 +12,6 @@ import {
   SparkleIcon,
   TargetIcon,
   UploadIcon,
-  ChartIcon,
 } from '@/components/icons'
 import { Toast, useToast } from '@/components/Toast'
 import { useSettings, useTransactionCount } from '@/hooks'
@@ -21,7 +20,6 @@ import { APP_VERSION, forceUpdate, formattedBuildDate } from '@/lib/pwa'
 const items = [
   { to: '/more/categories', label: 'Categories', desc: 'Add, edit & reorder', Icon: ListIcon },
   { to: '/more/budgets', label: 'Budgets', desc: 'Monthly spending limits', Icon: TargetIcon },
-  { to: '/more/benchmark', label: 'Vancouver comparison', desc: 'How your spending compares locally', Icon: ChartIcon },
   { to: '/more/recurring', label: 'Recurring', desc: 'Rent, subscriptions, salary — on autopilot', Icon: RepeatIcon },
   { to: '/more/currencies', label: 'Currency & rates', desc: 'Base currency & exchange rates', Icon: CoinsIcon },
   { to: '/more/keypad', label: 'Keypad & calculator', desc: 'Calculator style & one-handed reach', Icon: CalculatorIcon },
